@@ -3,11 +3,11 @@
 # library (pinned commit a9ba65c). The source repository is never written to.
 #
 # pip install of that commit's repo root fails setuptools auto-discovery
-# (extra top-level dirs: audit, reports, validation). This script archives
+# (extra top-level dirs: audit, reports, validation). This script unpacks
 # only the khoros_cantata package into gitignored .deps/.
 set -euo pipefail
 REF=${KHOROS_REF:-a9ba65c}
-PUB=${KHOROS_GIT:-https://github.com/woodrobuda/khoros-cantata-python.git}
+PUB=${KHOROS_GIT:-https://github.com/woodrobuda/khoros-cantata-python}
 cd "$(dirname "$0")/.."
 rm -rf .deps && mkdir -p .deps
 if [ -n "${KHOROS_SRC:-}" ]; then
@@ -15,9 +15,13 @@ if [ -n "${KHOROS_SRC:-}" ]; then
 else
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
-  git clone --filter=blob:none --no-checkout "$PUB" "$tmp"
-  git -C "$tmp" fetch --depth 1 origin "$REF"
-  git -C "$tmp" archive FETCH_HEAD khoros_cantata | tar -x -C .deps
+  # Commit SHAs are not advertised as fetch refs; the GitHub archive tarball is.
+  curl -fsSL "${PUB}/archive/${REF}.tar.gz" | tar -xz -C "$tmp" --strip-components=1
+  if [ ! -d "$tmp/khoros_cantata" ]; then
+    echo "khoros_cantata package missing from ${PUB} @ ${REF}" >&2
+    exit 1
+  fi
+  cp -a "$tmp/khoros_cantata" .deps/
 fi
 if [ -x .venv/bin/python ]; then
   PY=.venv/bin/python
