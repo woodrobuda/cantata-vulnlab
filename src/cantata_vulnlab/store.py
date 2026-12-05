@@ -178,3 +178,21 @@ class Store:
         with self._lock:
             self._con.execute("INSERT OR REPLACE INTO evidence VALUES (?,?,?,?)",
                               (ev.sha256, ev.run_id, ev.media_type, ev.path))
+
+    def evidence_for_runs(self, run_ids) -> list[Evidence]:
+        ids = list(run_ids)
+        if not ids:
+            return []
+        q = "SELECT sha256, media_type, path, run_id FROM evidence WHERE run_id IN (%s) ORDER BY run_id, sha256" % ",".join("?" * len(ids))
+        with self._lock:
+            rows = self._con.execute(q, ids).fetchall()
+        return [Evidence(sha256=r[0], media_type=r[1], path=r[2], run_id=r[3]) for r in rows]
+
+    def runs(self, run_ids) -> list[ScanRun]:
+        out = []
+        for r in sorted(set(run_ids)):
+            try:
+                out.append(self.get_run(r))
+            except KeyError:
+                pass
+        return out

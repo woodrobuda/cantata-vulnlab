@@ -6,8 +6,9 @@ A vulnerability-analysis toolbox for Cantata dataflow workspaces, written for a
 CEH/CISSP-style assessment workflow. **Analysis and isolated-lab use only.**
 Scope and plan: `/workspace/plans/vuln-analysis/SCOPE.md`.
 
-Status: **phase 0 / safety rails only.** No scanner, no Metasploit, no live network
-code runs from this package yet.
+Status: **phases 0-3 built and tested offline** (see "Layout"). Nothing here has ever scanned a network:
+tests use mocks, loopback fixtures and synthetic NVD JSON (fake IDs `CVE-2099-*`).
+Phases 4+ (OpenVAS, Scapy, topology, UI, PDF) are not built. Metasploit is stubbed only.
 
 ## Safety model (fail closed)
 
@@ -30,6 +31,25 @@ code runs from this package yet.
    access is off by default (`VULNLAB_NVD_LIVE=1` required); tests mock HTTP.
 6. **No secrets in logs.** A redaction filter scrubs registered secret values and
    common key patterns.
+
+## Layout
+
+| Module | Purpose |
+|---|---|
+| `config`, `netpolicy`, `scope` | deny-all policy; signed ROE (capped by box policy); execution-time target checks |
+| `gate`, `msf` | Ed25519 exploit gate; msfrpcd client stub |
+| `guarded` | `guarded_run`: the only way a tool executes (argv allowlists, no shell, rate limits, audit) |
+| `ratelimit`, `audit` | token buckets + concurrency cap; hash-chained append-only audit log |
+| `engine`, `registry`, `validate`, `store` | typed ports, async/cancellable glyphs, guarded registry + plugin discovery, pre-run validator, SQLite transport + evidence store |
+| `recon/` | parsers (XXE-safe) and glyphs: kscope, kping, ktraceroute (mtr), knmap, kcapture (+PDML), kmerge |
+| `cve/` | CPE parsing, NVD config evaluation, cache + rate limiter, correlation, kcve |
+| `report`, `report_glyph` | JSON (schema v1) + HTML report, kreport |
+| `lab`, `lab/` | lab isolation check; Docker Compose skeleton (not run here) |
+
+`khoros-cantata-python` is used read-only: `scripts/vendor_khoros.sh` snapshots commit a9ba65c into `.deps/` via
+`git archive`; the source repo is never written to.
+
+CLI: `vulnlab audit verify <log> [--anchor seq:hash]`, `vulnlab lab-check`, `vulnlab key-status`.
 
 ## Running tests (offline)
 

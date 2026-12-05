@@ -1,0 +1,24 @@
+# SKELETON ONLY. NOT RUN ON THIS BOX (no Docker here, and nothing on the shared box may reach a lab).
+# Intended to run on Roy's own machine / disposable VM. Review before first use.
+# Isolation: the only network is `internal: true` (no egress). Do not add external networks.
+name: vulnlab
+networks:
+  labnet:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+services:
+  metasploitable:            # community image; JUDGEMENT: verify provenance, or use a Metasploitable2 VM instead
+    image: tleemcjr/metasploitable2
+    networks: { labnet: { ipv4_address: 172.30.0.10 } }
+    restart: "no"
+  dvwa:
+    image: vulnerables/web-dvwa
+    networks: { labnet: { ipv4_address: 172.30.0.11 } }
+    restart: "no"
+  msfrpcd:                   # Metasploit Framework (open source) behind the signed exploit gate
+    image: metasploitframework/metasploit-framework
+    command: ["./msfrpcd", "-f", "-a", "0.0.0.0", "-P", "${MSF_RPC_PASS:?generate a random per-run password}", "-S"]
+    networks: { labnet: { ipv4_address: 172.30.0.20 } }
+    restart: "no"
