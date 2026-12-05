@@ -112,15 +112,23 @@ def test_scrub_function():
 
 
 def test_repo_contains_no_nvd_key_material():
-    """The real key must not be in the repo (only checks against a hash-free pattern + file content membership)."""
+    """If an NVD key is configured locally, its value must not appear in the tree."""
     from pathlib import Path
-    real = Path("/workspace/secrets/nvd-api-key.txt")
-    if not real.exists():
-        pytest.skip("no real key file on this machine")
-    val = real.read_text().strip()
-    if not val:
-        pytest.skip("empty")
+    from cantata_vulnlab.config import DEFAULT_NVD_KEY_PATH, ENV_NVD_KEY, ENV_NVD_KEY_FILE
+    candidates = []
+    env_val = os.environ.get(ENV_NVD_KEY, "").strip()
+    if env_val:
+        candidates.append(env_val)
+    for pth in (os.environ.get(ENV_NVD_KEY_FILE), str(DEFAULT_NVD_KEY_PATH)):
+        if pth and Path(pth).is_file():
+            v = Path(pth).read_text().strip()
+            if v:
+                candidates.append(v)
+    if not candidates:
+        pytest.skip("no NVD key configured to scan for")
     root = Path(__file__).resolve().parents[1]
-    for f in root.rglob("*"):
-        if f.is_file() and ".git" not in f.parts and ".venv" not in f.parts and f.stat().st_size < 2_000_000:
-            assert val.encode() not in f.read_bytes(), f"secret value found in {f.name}"
+    skip_parts = {".git", ".venv"}
+    for val in candidates:
+        for f in root.rglob("*"):
+            if f.is_file() and skip_parts.isdisjoint(f.parts) and f.stat().st_size < 2_000_000:
+                assert val.encode() not in f.read_bytes(), f"secret value found in {f.name}"

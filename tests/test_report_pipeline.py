@@ -59,7 +59,7 @@ def test_m3_scope_to_report_end_to_end_offline(full):
     assert j["scope"]["roe_signed"] is False and len(j["methodology"]["runs"]) == 1
     assert j["methodology"]["runs"][0]["tool"] == "nmap" and j["evidence"][0]["media_type"] == "application/xml"
     html = Path(bundle.html_path).read_text()
-    for needle in ("PRIVATE", "Copyright 2026 Roy Woods", "CVE-2099-0001", "Executive summary", "Evidence appendix",
+    for needle in ("AUTHORIZED USE ONLY", "Copyright 2026 Roy Woods", "CVE-2099-0001", "Executive summary", "Evidence appendix",
                    "Fri Dec 04, 2026 10:30 PM CST", "SYNTHETIC"):
         assert needle in html
     assert (os.stat(bundle.json_path).st_mode & 0o777) == 0o600
@@ -150,3 +150,17 @@ def test_compose_skeleton_is_internal_only():
     d = yaml.safe_load(txt)
     assert d["networks"]["labnet"]["internal"] is True
     assert all(set(s["networks"]) == {"labnet"} for s in d["services"].values())
+
+
+def test_readme_and_cli_carry_authorized_use(capsys):
+    from pathlib import Path
+    from cantata_vulnlab.use import AUTHORIZED_USE
+    readme = (Path(__file__).parents[1] / "README.md").read_text()
+    assert readme.lstrip().startswith("# cantata-vulnlab")
+    assert "AUTHORIZED AND RESPONSIBLE USE ONLY." in readme
+    assert "This is offensive security tooling." in readme
+    assert "not affiliated with, endorsed by, or sponsored by Khoros" in readme
+    assert cli_main(["key-status"]) in (0,)
+    err = capsys.readouterr().err
+    assert AUTHORIZED_USE in err
+    assert "Not affiliated with, endorsed by, or sponsored by Khoros" in err

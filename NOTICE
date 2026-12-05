@@ -1,4 +1,17 @@
 cantata-vulnlab
 Copyright 2026 Roy Woods
 
-PRIVATE. Internal lab tool. Not licensed for distribution or public release.
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product is not affiliated with, endorsed by, or sponsored by Khoros,
+Khoral Research, Inc., the University of New Mexico, or any security-tool
+vendor. "Khoros" and "Cantata" are used only to identify the historical
+tools this work interoperates with; they may be trademarks of their
+respective owners. Metasploit is a trademark of its owner and is used here
+only to refer to the open-source Metasploit Framework.
+
+This product depends on the already-public Apache-2.0 library
+khoros-cantata-python (https://github.com/woodrobuda/khoros-cantata-python,
+commit a9ba65c), imported as a library. That library is not modified from
+this repository and is not bundled in git (an optional read-only snapshot
+may be placed in the gitignored .deps/ directory for local development).

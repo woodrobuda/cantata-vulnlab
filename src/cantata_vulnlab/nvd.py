@@ -1,7 +1,8 @@
 """NVD CVE API 2.0 client stub. No live HTTP unless explicitly enabled (VULNLAB_NVD_LIVE=1).
 
-The API key is read from env NVD_API_KEY or /workspace/secrets/nvd-api-key.txt, wrapped in
-Secret, sent only as the 'apiKey' header, and never logged.
+The API key is read from env NVD_API_KEY or the file NVD_API_KEY_FILE
+(default ~/.config/cantata-vulnlab/nvd-api-key.txt), wrapped in Secret, sent
+only as the 'apiKey' header, and never logged. Never commit the key.
 """
 from __future__ import annotations
 
@@ -68,7 +69,7 @@ class NvdClient:
             if not config.nvd_live:
                 transport = _no_live_transport
             else:
-                raise NvdError("live transport deferred until the lab/egress policy is approved by Roy")
+                raise NvdError("live transport is not implemented in this build")
         self._transport = transport
 
     @staticmethod

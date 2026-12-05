@@ -8,14 +8,15 @@ from urllib.parse import urlparse
 
 from .netpolicy import NetworkPolicy, PolicyError
 
-DEFAULT_NVD_KEY_PATH = Path("/workspace/secrets/nvd-api-key.txt")
 ENV_NVD_KEY = "NVD_API_KEY"
+ENV_NVD_KEY_FILE = "NVD_API_KEY_FILE"
 ENV_GATE_PUBKEY = "VULNLAB_GATE_PUBKEY"
 ENV_LAB_URL = "VULNLAB_LAB_URL"
 ENV_NVD_LIVE = "VULNLAB_NVD_LIVE"
 ENV_ALLOWLIST = "VULNLAB_ALLOWLIST"  # comma separated private/loopback CIDRs
 ENV_STATE_DIR = "VULNLAB_STATE_DIR"
 NVD_HOST = "services.nvd.nist.gov"
+DEFAULT_NVD_KEY_PATH = Path.home() / ".config" / "cantata-vulnlab" / "nvd-api-key.txt"
 
 
 @dataclass(frozen=True)
@@ -24,7 +25,7 @@ class Config:
     gate_pubkey_path: Path | None = None
     lab_url: str | None = None
     nvd_live: bool = False
-    nvd_key_path: Path = DEFAULT_NVD_KEY_PATH
+    nvd_key_path: Path = field(default_factory=lambda: DEFAULT_NVD_KEY_PATH)
     state_dir: Path = Path("state")
 
     @classmethod
@@ -36,11 +37,13 @@ class Config:
         except PolicyError:
             raise
         pk = e.get(ENV_GATE_PUBKEY)
+        key_file = e.get(ENV_NVD_KEY_FILE)
         return cls(
             policy=policy,
             gate_pubkey_path=Path(pk) if pk else None,
             lab_url=e.get(ENV_LAB_URL) or None,
             nvd_live=e.get(ENV_NVD_LIVE) == "1",
+            nvd_key_path=Path(key_file) if key_file else DEFAULT_NVD_KEY_PATH,
             state_dir=Path(e.get(ENV_STATE_DIR, "state")),
         )
 

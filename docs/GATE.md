@@ -1,10 +1,20 @@
 # Signed exploit gate
 
-Roy generates the keypair on a machine he controls; only the public key reaches this box.
+**AUTHORIZED AND RESPONSIBLE USE ONLY.** Exploitation is allowed only against
+a lab you control, or systems you own or are explicitly authorized to test,
+and only after a signed, single-use, time-limited approval token verifies.
+With no configured public key, every exploit path fails closed.
 
-    openssl genpkey -algorithm ed25519 -out vulnlab-gate.key     # keep OFF this box
+The operator generates the keypair on a machine they control; only the
+public key is configured on the machine that runs this tool.
+
+    openssl genpkey -algorithm ed25519 -out vulnlab-gate.key     # keep OFF the tool host
     openssl pkey -in vulnlab-gate.key -pubout -out vulnlab-gate.pub.pem
-    # copy only vulnlab-gate.pub.pem here; set VULNLAB_GATE_PUBKEY=/path/vulnlab-gate.pub.pem
+    # copy only vulnlab-gate.pub.pem to the tool host
+    # set VULNLAB_GATE_PUBKEY=/path/vulnlab-gate.pub.pem
+
+Never commit the private key, a `.key` / `.pem` private file, or a signing
+token. `.gitignore` already ignores `*.key` and `*.pem`.
 
 ## Token format (JSON)
 

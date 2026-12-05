@@ -1,0 +1,21 @@
+# Copyright 2026 Roy Woods
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps from public GitHub (library is not on PyPI)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e '.[dev]'
+          pip install "khoros-cantata-python @ git+https://github.com/woodrobuda/khoros-cantata-python.git@a9ba65c"
+      - name: Offline tests
+        run: python -m pytest -q

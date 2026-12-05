@@ -1,8 +1,8 @@
 """Phase 3 report output: schema-versioned JSON + self-contained HTML (Jinja2, autoescape on).
 
-Times are stored/emitted in UTC in JSON and shown in America/Chicago in HTML. Structure follows
-/workspace/plans/pentest/TEMPLATE_REPORT.md (exec summary, scope/ROE, methodology, environment,
-findings, remediation, evidence appendix). PDF is out of scope for this phase.
+Times are stored/emitted in UTC in JSON and shown in America/Chicago in HTML.
+Structure: executive summary, scope/ROE, methodology, environment, findings,
+remediation, evidence appendix. PDF is out of scope for this phase.
 """
 from __future__ import annotations
 
@@ -19,10 +19,12 @@ from jinja2 import DictLoader, Environment, select_autoescape
 from .audit import AuditLog
 from .scope import VerifiedRoe
 from .schema import (Evidence, FindingSet, HostSet, SEVERITY_ORDER, ScanRun, ReportBundle)
+from .use import AUTHORIZED_USE
 
 REPORT_SCHEMA_VERSION = 1
 CHICAGO = ZoneInfo("America/Chicago")
-DISCLAIMER = ("Private, owner-use lab assessment. Automated correlation of service banners to NVD records is "
+
+DISCLAIMER = (AUTHORIZED_USE + " Automated correlation of service banners to NVD records is "
               "heuristic: every finding carries a confidence score and must be validated before action. "
               "This is not a substitute for independent third-party testing.")
 
@@ -41,7 +43,7 @@ def build_model(hosts: HostSet, findings: FindingSet, roe: VerifiedRoe, runs: li
         "schema_version": REPORT_SCHEMA_VERSION,
         "title": title,
         "generated_utc": now.isoformat(),
-        "classification": "PRIVATE",
+        "classification": "AUTHORIZED-USE-ONLY",
         "scope": {"scope_id": roe.scope_id, "networks": [str(n) for n in roe.networks],
                   "hostnames": list(roe.hostnames), "tools": {k: list(v) for k, v in roe.tools.items()},
                   "not_before": roe.not_before, "not_after": roe.not_after, "max_hosts": roe.max_hosts,
@@ -79,7 +81,7 @@ HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{{ m
 table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #ccc;padding:.3rem .5rem;text-align:left;vertical-align:top}
 th{background:#f3f3f3}.sev-critical{background:#f8d7da}.sev-high{background:#fde2c8}.sev-medium{background:#fff3cd}.sev-low{background:#e2f0d9}
 .banner{background:#222;color:#fff;padding:.4rem .8rem}code{font-size:.85em;word-break:break-all}</style></head><body>
-<div class="banner">PRIVATE &mdash; owner use only. Copyright 2026 Roy Woods.</div>
+<div class="banner">AUTHORIZED USE ONLY &mdash; lab assessment. Copyright 2026 Roy Woods.</div>
 <h1>{{ m.title }}</h1>
 <p>Generated {{ ct(m.generated_utc) }} (stored UTC {{ m.generated_utc }}). Report schema v{{ m.schema_version }}. Body SHA-256 <code>{{ m.body_sha256 }}</code></p>
 <h2>1. Executive summary</h2>

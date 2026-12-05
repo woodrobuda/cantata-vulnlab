@@ -8,10 +8,21 @@ from .audit import AuditEntry, AuditError, verify_file
 from .config import Config
 from .lab import LabNotIsolated, assert_lab_isolated
 from .nvd import key_file_status
+from .use import AFFILIATION, AUTHORIZED_USE
+
+
+def _print_notice() -> None:
+    print(AUTHORIZED_USE, file=sys.stderr)
+    print(AFFILIATION, file=sys.stderr)
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="vulnlab", description="PRIVATE lab tool - offline helpers")
+    _print_notice()
+    ap = argparse.ArgumentParser(
+        prog="vulnlab",
+        description="Lab-only vulnerability analysis helpers (authorized use only).",
+        epilog=AUTHORIZED_USE,
+    )
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("audit", help="audit log tools")
     asub = a.add_subparsers(dest="sub", required=True)

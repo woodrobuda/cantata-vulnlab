@@ -5,14 +5,15 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "cantata-vulnlab"
 version = "0.0.1"
-description = "PRIVATE lab-only vulnerability analysis toolbox for Cantata (safety rails, phase 0)"
+description = "Lab-only vulnerability analysis toolbox for Cantata dataflow workspaces (fail-closed safety rails)"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "Proprietary - private, not for release" }
+license = { text = "Apache-2.0" }
 authors = [{ name = "Roy Woods" }]
 dependencies = ["cryptography>=42", "pydantic>=2.5", "defusedxml>=0.7", "jinja2>=3.1"]
-# khoros-cantata-python (Apache-2.0, numpy-only) is used as a library by the glyph phases. It is not on PyPI under that name;
-# scripts/vendor_khoros.sh takes a read-only git-archive snapshot of the pinned commit into .deps (source repo untouched).
+# khoros-cantata-python (Apache-2.0, public, numpy-only, pinned at a9ba65c) is used as a
+# library. It is not on PyPI under that name; install from GitHub (see README).
+# scripts/vendor_khoros.sh can take a read-only snapshot into gitignored .deps/.
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
@@ -26,3 +27,7 @@ addopts = "-q -p no:cacheprovider"
 
 [project.scripts]
 vulnlab = "cantata_vulnlab.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/woodrobuda/cantata-vulnlab"
+Source = "https://github.com/woodrobuda/cantata-vulnlab"
