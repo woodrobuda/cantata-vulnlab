@@ -66,3 +66,40 @@ def mint(keypair):
         sig = (sign_with or priv).sign(canonical(payload))
         return {"payload": payload, "signature": base64.b64encode(sig).decode()}
     return _mint
+
+
+# ---- phase 1+ helpers --------------------------------------------------------------------------------
+import subprocess  # noqa: E402
+
+from cantata_vulnlab.audit import AuditLog  # noqa: E402
+from cantata_vulnlab.guarded import GuardContext  # noqa: E402
+from cantata_vulnlab.ratelimit import Limiter  # noqa: E402
+
+
+class FakeRunner:
+    """Records argv; returns canned output. Never starts a process."""
+
+    def __init__(self, stdout="", returncode=0, stderr=""):
+        self.calls, self.stdout, self.returncode, self.stderr = [], stdout, returncode, stderr
+
+    def __call__(self, argv, timeout, env):
+        self.calls.append((list(argv), timeout, dict(env)))
+        return subprocess.CompletedProcess(argv, self.returncode, self.stdout, self.stderr)
+
+
+@pytest.fixture
+def runner():
+    return FakeRunner()
+
+
+@pytest.fixture
+def audit(tmp_path):
+    return AuditLog(tmp_path / "audit.jsonl")
+
+
+@pytest.fixture
+def gctx(cfg, audit, runner, tmp_path):
+    return GuardContext(config=cfg, audit=audit, runner=runner, which=lambda b: f"/usr/bin/{b}",
+                        euid=lambda: 1000, evidence_dir=tmp_path / "evidence",
+                        limiter=Limiter(global_rate=1000, global_burst=1000, tool_rate=1000, tool_burst=1000,
+                                        target_rate=1000, target_burst=1000, max_concurrent=4))
