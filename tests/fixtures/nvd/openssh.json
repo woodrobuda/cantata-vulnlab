@@ -1,0 +1,56 @@
+{
+ "resultsPerPage": 200,
+ "startIndex": 0,
+ "totalResults": 1,
+ "vulnerabilities": [
+  {
+   "cve": {
+    "id": "CVE-2099-0002",
+    "vulnStatus": "Analyzed",
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "SYNTHETIC: exact OpenSSH 8.9p1 issue."
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
+        "baseScore": 5.3
+       }
+      }
+     ]
+    },
+    "weaknesses": [
+     {
+      "description": [
+       {
+        "lang": "en",
+        "value": "NVD-CWE-Other"
+       }
+      ]
+     }
+    ],
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:openbsd:openssh:8.9:p1:*:*:*:*:*:*"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
