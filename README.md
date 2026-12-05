@@ -100,10 +100,16 @@ never the key).
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -e '.[dev]'
-.venv/bin/pip install "khoros-cantata-python @ git+https://github.com/woodrobuda/khoros-cantata-python.git@a9ba65c"
+.venv/bin/pip install -e '.[dev]' numpy
+./scripts/vendor_khoros.sh   # read-only snapshot of public commit a9ba65c into .deps/
 .venv/bin/python -m pytest
 ```
+
+`pip install "khoros-cantata-python @ git+https://github.com/woodrobuda/khoros-cantata-python.git@a9ba65c"`
+is not used: that commit's repo root has extra top-level directories, and
+setuptools refuses to build it. The vendor script archives only the
+`khoros_cantata` package from the public repository. `.deps/` is gitignored
+and is never written back to the upstream repo.
 
 Tests open no sockets (a conftest guard fails any non-loopback connect or DNS
 lookup).

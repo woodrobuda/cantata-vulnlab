@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Optional read-only snapshot of the public Apache-2.0 khoros-cantata-python
-# library (pinned commit). The source repository is never written to. Prefer
-# installing from GitHub (see README) unless you need an offline .deps/ tree.
+# library (pinned commit a9ba65c). The source repository is never written to.
+#
+# pip install of that commit's repo root fails setuptools auto-discovery
+# (extra top-level dirs: audit, reports, validation). This script archives
+# only the khoros_cantata package into gitignored .deps/.
 set -euo pipefail
 REF=${KHOROS_REF:-a9ba65c}
 PUB=${KHOROS_GIT:-https://github.com/woodrobuda/khoros-cantata-python.git}
@@ -17,7 +20,10 @@ else
   git -C "$tmp" archive FETCH_HEAD khoros_cantata | tar -x -C .deps
 fi
 if [ -x .venv/bin/python ]; then
-  SP=$(.venv/bin/python -c "import sysconfig;print(sysconfig.get_paths()['purelib'])")
-  echo "$PWD/.deps" > "$SP/khoros_cantata_ro.pth"
+  PY=.venv/bin/python
+else
+  PY=${PYTHON:-python3}
 fi
+SP=$("$PY" -c "import sysconfig;print(sysconfig.get_paths()['purelib'])")
+echo "$PWD/.deps" > "$SP/khoros_cantata_ro.pth"
 echo "khoros_cantata snapshot $REF -> .deps (read-only; not committed)"
