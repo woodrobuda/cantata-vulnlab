@@ -103,3 +103,17 @@ def gctx(cfg, audit, runner, tmp_path):
                         euid=lambda: 1000, evidence_dir=tmp_path / "evidence",
                         limiter=Limiter(global_rate=1000, global_burst=1000, tool_rate=1000, tool_burst=1000,
                                         target_rate=1000, target_burst=1000, max_concurrent=4))
+
+
+from cantata_vulnlab.registry import GuardedRegistry  # noqa: E402
+from cantata_vulnlab.runtime import RunEnv  # noqa: E402
+
+
+@pytest.fixture
+def env(gctx, tmp_path):
+    return RunEnv(guard=gctx, out_dir=tmp_path / "reports")
+
+
+@pytest.fixture
+def reg():
+    return GuardedRegistry()

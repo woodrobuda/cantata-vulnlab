@@ -162,3 +162,16 @@ def severity_from_cvss(score: float) -> str:
     if score > 0:
         return "low"
     return "none"
+
+
+class TargetSet(Rec):
+    """Scope-checked targets flowing from kscope into network glyphs."""
+    targets: list[str]
+    scope_id: str
+
+
+class ReportBundle(Rec):
+    json_path: str
+    html_path: str
+    sha256_json: str
+    sha256_html: str
