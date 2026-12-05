@@ -112,3 +112,14 @@ def test_outputs_persisted_to_sqlite_transport(tmp_path):
     tok = a.outputs["o"].data.metadata["token"]
     back = tr.get(tok)
     assert isinstance(back.value, HostSet) and back.value.hosts[0].addrs == ["127.0.0.1"]
+
+
+def test_fanout_one_output_to_two_inputs():
+    ws = VulnWorkspace()
+    a = make_glyph(ws, "a", {}, {"o": TargetSet}, lambda n, v: {"o": TargetSet(targets=["127.0.0.1"], scope_id="s")})
+    got = []
+    b = make_glyph(ws, "b", {"i": TargetSet}, {}, lambda n, v: got.append(("b", v["i"].targets)) or {})
+    c = make_glyph(ws, "c", {"i": TargetSet}, {}, lambda n, v: got.append(("c", v["i"].targets)) or {})
+    ws.connect(a.outputs["o"], b.inputs["i"])
+    ws.connect(a.outputs["o"], c.inputs["i"])
+    assert ws.run() and sorted(g[0] for g in got) == ["b", "c"]

@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<nmaprun scanner="nmap"><host><status state="up"/><address addr="127.0.0.2" addrtype="ipv4"/></host>
+<host><status state="down"/><address addr="127.0.0.3" addrtype="ipv4"/></host></nmaprun>

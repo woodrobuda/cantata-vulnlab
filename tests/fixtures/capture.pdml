@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<pdml version="0">
+<packet><proto name="geninfo"/><proto name="frame"/><proto name="eth"/>
+ <proto name="ip"><field name="ip.src" show="127.0.0.1"/><field name="ip.dst" show="127.0.0.1"/></proto>
+ <proto name="tcp"><field name="tcp.dstport" show="80"/></proto><proto name="http"/></packet>
+<packet><proto name="ip"><field name="ip.src" show="127.0.0.1"/><field name="ip.dst" show="127.0.0.1"/></proto>
+ <proto name="tcp"><field name="tcp.dstport" show="80"/></proto><proto name="http"/></packet>
+<packet><proto name="ip"><field name="ip.src" show="127.0.0.1"/><field name="ip.dst" show="9.9.9.9"/></proto>
+ <proto name="udp"><field name="udp.dstport" show="53"/></proto><proto name="dns"/></packet>
+</pdml>

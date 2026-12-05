@@ -175,3 +175,19 @@ class ReportBundle(Rec):
     html_path: str
     sha256_json: str
     sha256_html: str
+
+
+class Flow(Rec):
+    src: str
+    dst: str
+    proto: str
+    dport: Optional[int] = None
+    packets: int = 1
+
+
+class CaptureSummary(Rec):
+    packets: int = 0
+    protocols: dict[str, int] = Field(default_factory=dict)
+    hosts: list[str] = Field(default_factory=list)
+    flows: list[Flow] = Field(default_factory=list)
+    out_of_scope_hosts_dropped: int = 0

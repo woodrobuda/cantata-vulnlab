@@ -12,7 +12,7 @@ from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
 from typing import Any, Callable, Mapping
 
-from khoros_cantata.kernel import (DataObject, Event, EventType, Node, NodeState, Port, Workspace, WorkspaceState)
+from khoros_cantata.kernel import (Connection, DataObject, Event, EventType, Node, NodeState, Port, Workspace, WorkspaceState)
 
 
 class PortTypeError(TypeError):
@@ -38,6 +38,7 @@ class ProgressEvent:
 @dataclass
 class TypedPort(Port):
     vtype: Any = object
+    fanout: list = field(default_factory=list)   # extra input ports (kernel allows one connection per output)
 
     def publish(self, data: DataObject):
         if not isinstance(data.value, self.vtype):
@@ -47,6 +48,10 @@ class TypedPort(Port):
         if ws is not None and getattr(ws.transport, "permanent", False):
             data.metadata["token"] = ws.transport.put(data)   # persist (evidence trail) before delivery
         super().publish(data)
+        for inp in self.fanout:
+            inp.data, inp.dav = data, True
+            if ws is not None:
+                ws.events.append(Event(EventType.DAV, self.node.id, self.id, inp.id))
 
 
 class AsyncNode(Node):
@@ -121,6 +126,14 @@ class VulnWorkspace(Workspace):
             raise PortTypeError("VulnWorkspace only accepts typed ports")
         if not (isinstance(ot, type) and isinstance(it, type) and issubclass(ot, it)):
             raise PortTypeError(f"cannot connect {out.id} ({ot.__name__}) to {inp.id} ({it.__name__})")
+        if out.connection is not None:      # fan-out: one output feeding several inputs
+            if inp.connection is not None:
+                raise ValueError(f"input already connected: {inp.id}")
+            c = Connection(out, inp)
+            c.token = self.transport.put(DataObject())
+            inp.connection = c
+            out.fanout.append(inp)
+            return c
         return super().connect(out, inp)
 
     def dispatch(self):

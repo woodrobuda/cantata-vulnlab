@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<!DOCTYPE nmaprun [<!ENTITY x SYSTEM "file:///etc/passwd">]>
+<nmaprun><host><status state="up"/><address addr="127.0.0.1" addrtype="ipv4"/><hostnames><hostname name="&x;"/></hostnames></host></nmaprun>

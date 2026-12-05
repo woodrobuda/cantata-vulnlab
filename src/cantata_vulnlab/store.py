@@ -27,7 +27,7 @@ def register_model(cls: type[BaseModel]) -> type[BaseModel]:
 
 
 for _n in ("ScanRun", "OsGuess", "Service", "PortRec", "Host", "Hop", "HostSet", "Cvss", "Finding", "FindingSet",
-           "Evidence", "TargetSet", "ReportBundle"):
+           "Evidence", "TargetSet", "ReportBundle", "Flow", "CaptureSummary"):
     register_model(getattr(schema, _n))
 
 
