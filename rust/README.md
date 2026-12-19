@@ -1,19 +1,20 @@
-# cantata-vulnlab Rust (Step 1)
+# cantata-vulnlab Rust (Step 2)
 
 Copyright 2026 Roy Woods. Licensed under the Apache License, Version 2.0.
 See the repository [LICENSE](../LICENSE) and [NOTICE](../NOTICE).
 
-This crate is the Step 1 port of the frozen Python reference under `src/` and
-`tests/`. It implements the fail-closed governance foundation only:
+This crate is the Step 2 port of the frozen Python reference under `src/` and
+`tests/`. It implements the fail-closed governance foundation from Step 1 plus:
 
-`schema`, `config`, `scope`, `netpolicy`, `redact`, `ratelimit`, `audit`,
-`store`, `gate`, `guarded`, `validate`, `registry`, `runtime`.
+- recon parsers and glyphs (`recon/parsers`, `recon/glyphs`), including XXE-safe XML
+- NVD/CPE correlation (`cve/*`, `nvd`) on offline fixtures only
+- engine wiring, JSON/HTML reports, lab isolation check, toolbox registry
+- stubbed `msf` client (no real Metasploit transport)
+- `cantata-vulnlab` CLI (`audit verify`, `lab-check`, `key-status`)
 
-Parsers, NVD/CPE correlation, CLI, reports, and AI are out of scope for this
-step. The exploit gate verifies Ed25519 approval tokens offline; there is no
-Metasploit transport and no live network client.
-
-AUTHORIZED AND RESPONSIBLE USE ONLY. Lab-only by default (localhost).
+The optional AI layer and full manuals are out of scope for this step.
+The NVD API key is never printed, logged, or committed. Live NVD access stays
+disabled. AUTHORIZED AND RESPONSIBLE USE ONLY. Lab-only by default (localhost).
 
 ## Test
 

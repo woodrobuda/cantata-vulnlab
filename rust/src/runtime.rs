@@ -3,20 +3,27 @@
 //! Run environment shared by glyphs in one workspace run.
 use crate::error::NoRunEnv;
 use crate::guarded::GuardContext;
+use crate::nvd::NvdLookup;
 use crate::store::{EvidenceStore, Store};
+use chrono::{DateTime, Utc};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
+
+pub type NowFn = Arc<dyn Fn() -> DateTime<Utc> + Send + Sync>;
+pub type NvdHandle = Arc<Mutex<dyn NvdLookup + Send>>;
 
 #[derive(Clone)]
 pub struct RunEnv {
     pub guard: Arc<GuardContext>,
     pub store: Option<Arc<Store>>,
     pub evidence: Option<Arc<EvidenceStore>>,
+    pub nvd: Option<NvdHandle>,
     pub kev: HashSet<String>,
     pub epss: HashMap<String, f64>,
     pub out_dir: PathBuf,
+    pub now: Option<NowFn>,
 }
 
 impl RunEnv {
@@ -25,9 +32,11 @@ impl RunEnv {
             guard: Arc::new(guard),
             store: None,
             evidence: None,
+            nvd: None,
             kev: HashSet::new(),
             epss: HashMap::new(),
             out_dir: PathBuf::from("state/reports"),
+            now: None,
         }
     }
 }
