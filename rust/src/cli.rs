@@ -16,6 +16,8 @@ pub fn main(argv: &[String]) -> i32 {
     print_notice();
     if argv.is_empty() {
         eprintln!("usage: cantata-vulnlab <audit verify|lab-check|key-status>");
+        #[cfg(feature = "ai")]
+        eprintln!("optional advisory AI: ai <status|summarize-findings|explain-refusal|narrate-audit|draft-report|web> | mcp");
         return 2;
     }
     match argv[0].as_str() {
@@ -70,6 +72,118 @@ pub fn main(argv: &[String]) -> i32 {
             println!("{}", key_file_status(&cfg));
             0
         }
+        #[cfg(feature = "ai")]
+        "ai" => ai_cli(&argv[1..]),
+        #[cfg(feature = "ai")]
+        "mcp" => mcp_cli(),
         _ => 1,
+    }
+}
+
+#[cfg(feature = "ai")]
+fn ai_cli(argv: &[String]) -> i32 {
+    use crate::ai::config::AiConfig;
+    use crate::ai::features::{
+        draft_report_narrative, explain_refusal, narrate_audit, summarize_findings,
+    };
+    use crate::ai::view::LabView;
+    use crate::ai::web::serve_loopback;
+
+    let cfg = AiConfig::from_env();
+    if argv.is_empty() || argv[0] == "status" {
+        println!(
+            "ai compiled=yes enabled={} disabled={} mock={}",
+            cfg.enabled_flag, cfg.disabled_flag, cfg.mock
+        );
+        if cfg.runtime_enabled() {
+            println!("ai runtime: on (advisory, read-only)");
+            return 0;
+        }
+        println!("ai runtime: off (default; REPO_AI_DISABLED=1 always wins)");
+        return 0;
+    }
+    if let Err(e) = cfg.require_enabled() {
+        eprintln!("REFUSED: {e}");
+        return 3;
+    }
+    let view = LabView::from_config(&cfg);
+    match argv[0].as_str() {
+        "summarize-findings" => match summarize_findings(&cfg, &view) {
+            Ok(out) => {
+                println!("{}", out.text);
+                0
+            }
+            Err(e) => {
+                eprintln!("REFUSED: {e}");
+                3
+            }
+        },
+        "explain-refusal" => {
+            let reason = argv
+                .get(1)
+                .map(|s| s.as_str())
+                .unwrap_or("unspecified refusal");
+            match explain_refusal(&cfg, &view, reason) {
+                Ok(out) => {
+                    println!("{}", out.text);
+                    0
+                }
+                Err(e) => {
+                    eprintln!("REFUSED: {e}");
+                    3
+                }
+            }
+        }
+        "narrate-audit" => match narrate_audit(&cfg, &view) {
+            Ok(out) => {
+                println!("{}", out.text);
+                0
+            }
+            Err(e) => {
+                eprintln!("REFUSED: {e}");
+                3
+            }
+        },
+        "draft-report" => match draft_report_narrative(&cfg, &view) {
+            Ok(out) => {
+                println!("{}", out.text);
+                0
+            }
+            Err(e) => {
+                eprintln!("REFUSED: {e}");
+                3
+            }
+        },
+        "web" => match serve_loopback(&cfg, &view) {
+            Ok(()) => 0,
+            Err(e) => {
+                eprintln!("REFUSED: {e}");
+                3
+            }
+        },
+        _ => {
+            eprintln!("usage: cantata-vulnlab ai <status|summarize-findings|explain-refusal|narrate-audit|draft-report|web>");
+            2
+        }
+    }
+}
+
+#[cfg(feature = "ai")]
+fn mcp_cli() -> i32 {
+    use crate::ai::config::AiConfig;
+    use crate::ai::mcp::serve_stdio;
+    use crate::ai::view::LabView;
+    let cfg = AiConfig::from_env();
+    if let Err(e) = cfg.require_enabled() {
+        eprintln!("REFUSED: {e}");
+        return 3;
+    }
+    let view = LabView::from_config(&cfg);
+    match serve_stdio(&cfg, &view) {
+        Ok(()) => 0,
+        Err(e) => {
+            eprintln!("REFUSED: {e}");
+            3
+        }
     }
 }
