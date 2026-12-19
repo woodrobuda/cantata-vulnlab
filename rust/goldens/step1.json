@@ -1,0 +1,132 @@
+{
+  "cases": [
+    {
+      "expected": "critical",
+      "id": "schema.severity.9.8"
+    },
+    {
+      "expected": "high",
+      "id": "schema.severity.7.0"
+    },
+    {
+      "expected": "medium",
+      "id": "schema.severity.5.0"
+    },
+    {
+      "expected": "low",
+      "id": "schema.severity.0.1"
+    },
+    {
+      "expected": "none",
+      "id": "schema.severity.0"
+    },
+    {
+      "expected": true,
+      "id": "netpolicy.localhost"
+    },
+    {
+      "expected": true,
+      "id": "netpolicy.loopback"
+    },
+    {
+      "expected": false,
+      "id": "netpolicy.public"
+    },
+    {
+      "expected": false,
+      "id": "netpolicy.hostname"
+    },
+    {
+      "expected": true,
+      "id": "netpolicy.mapped_loopback"
+    },
+    {
+      "expected": false,
+      "id": "netpolicy.private_default"
+    },
+    {
+      "expected": "84a108ce094503c94734894d702f6df3e4cefedf4a33c3919ab4528ff41321c4",
+      "id": "scope.builtin.sha256"
+    },
+    {
+      "expected": [
+        "127.0.0.1"
+      ],
+      "id": "scope.builtin.loopback"
+    },
+    {
+      "expected": [
+        "localhost"
+      ],
+      "id": "scope.builtin.localhost"
+    },
+    {
+      "expected": true,
+      "id": "scope.builtin.public_refused"
+    },
+    {
+      "expected": true,
+      "id": "scope.builtin.dns_refused"
+    },
+    {
+      "expected": "id [REDACTED]",
+      "id": "redact.uuid"
+    },
+    {
+      "expected": "password: [REDACTED]",
+      "id": "redact.kv"
+    },
+    {
+      "expected": false,
+      "id": "config.default.nvd_live"
+    },
+    {
+      "expected": true,
+      "id": "config.lab_url.loopback"
+    },
+    {
+      "expected": false,
+      "id": "config.lab_url.public"
+    },
+    {
+      "expected": "{\"a\":true,\"b\":2,\"scope_id\":\"lab-1\"}",
+      "id": "gate.canonical.sample"
+    },
+    {
+      "expected": true,
+      "id": "gate.no_key_fail_closed"
+    },
+    {
+      "expected": true,
+      "id": "gate.fixed_seed_verifies"
+    },
+    {
+      "expected": "6eb820e0f9762c611c2a77189f686afeca64dfb212e023017e0346e7ab826c39",
+      "id": "store.evidence.sha256"
+    },
+    {
+      "expected": 2,
+      "id": "audit.chain_verifies"
+    },
+    {
+      "expected": true,
+      "id": "audit.redacts_password"
+    }
+  ],
+  "modules": [
+    "schema",
+    "config",
+    "scope",
+    "netpolicy",
+    "redact",
+    "ratelimit",
+    "audit",
+    "store",
+    "gate",
+    "guarded",
+    "validate",
+    "registry",
+    "runtime"
+  ],
+  "source_commit": "28b59761d74032c33578846739956b96a1184d42"
+}
