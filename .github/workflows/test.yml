@@ -20,3 +20,38 @@ jobs:
           ./scripts/vendor_khoros.sh
       - name: Offline tests
         run: python -m pytest -q
+
+  python-reference-frozen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify src/ and tests/ are unchanged vs base
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+          else
+            git fetch origin main
+            BASE="$(git rev-parse origin/main)"
+          fi
+          git diff --exit-code "$BASE" -- src tests LICENSE NOTICE
+
+  rust:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: cargo fmt --check
+        run: cargo fmt --check
+      - name: cargo clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: cargo test
+        run: cargo test
+      - name: parity check
+        run: cargo run --bin cantata-vulnlab-parity -- --check

@@ -12,3 +12,4 @@ state/
 *.jsonl
 *.pcap
 nvd-cache/
+rust/target/

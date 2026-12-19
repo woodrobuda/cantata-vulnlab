@@ -1,0 +1,37 @@
+# Copyright 2026 Roy Woods
+# Licensed under the Apache License, Version 2.0
+[package]
+name = "cantata-vulnlab"
+version = "0.0.1"
+edition = "2021"
+license = "Apache-2.0"
+authors = ["Roy Woods"]
+description = "Lab-only vulnerability analysis toolbox (fail-closed safety rails) — Rust Step 1 foundation"
+repository = "https://github.com/woodrobuda/cantata-vulnlab"
+publish = false
+
+[lib]
+name = "cantata_vulnlab"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cantata-vulnlab-parity"
+path = "src/bin/cantata-vulnlab-parity.rs"
+
+[dependencies]
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+ed25519-dalek = { version = "2.1", default-features = false, features = ["std", "pkcs8", "pem"] }
+hex = "0.4"
+ipnet = "2.9"
+libc = "0.2"
+regex = "1.10"
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0", features = ["preserve_order"] }
+sha2 = "0.10"
+thiserror = "1.0"
+uuid = { version = "1.10", features = ["v4"] }
+
+[dev-dependencies]
+tempfile = "3.10"
