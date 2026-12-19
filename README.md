@@ -96,6 +96,10 @@ CLI: `vulnlab audit verify <log> [--anchor seq:hash]`, `vulnlab lab-check`,
 `vulnlab key-status` (prints only `ok` / `missing` / `empty` / `insecure-mode`;
 never the key).
 
+The Rust port lives under [`rust/`](rust/). Optional advisory AI is compiled
+only with `--features ai` and stays off unless `REPO_AI_ENABLED=1`;
+`REPO_AI_DISABLED=1` always wins. See [docs/USER_MANUAL.md](docs/USER_MANUAL.md).
+
 ## Setup and tests (offline)
 
 ```bash

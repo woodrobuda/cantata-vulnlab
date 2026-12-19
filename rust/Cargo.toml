@@ -6,7 +6,7 @@ version = "0.0.1"
 edition = "2021"
 license = "Apache-2.0"
 authors = ["Roy Woods"]
-description = "Lab-only vulnerability analysis toolbox (fail-closed safety rails) — Rust Step 2 core port"
+description = "Lab-only vulnerability analysis toolbox (fail-closed safety rails) — Rust port"
 repository = "https://github.com/woodrobuda/cantata-vulnlab"
 publish = false
 
@@ -26,19 +26,23 @@ path = "src/bin/cantata-vulnlab.rs"
 base64 = "0.22"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
 chrono-tz = "0.9"
-ed25519-dalek = { version = "2.1", default-features = false, features = ["std", "pkcs8", "pem"] }
+ed25519-dalek = { version = "3.0", default-features = false, features = ["pkcs8", "pem"] }
 hex = "0.4"
 ipnet = "2.9"
 libc = "0.2"
 regex = "1.10"
 roxmltree = "0.20"
-rusqlite = { version = "0.32", features = ["bundled"] }
+rusqlite = { version = "0.41", default-features = false, features = ["bundled"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1.0", features = ["preserve_order"] }
 sha1 = "0.10"
 sha2 = "0.10"
 thiserror = "1.0"
 uuid = { version = "1.10", features = ["v4"] }
+
+[features]
+default = []
+ai = []
 
 [dev-dependencies]
 tempfile = "3.10"

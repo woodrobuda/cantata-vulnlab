@@ -1,0 +1,40 @@
+# Copyright 2026 Roy Woods
+# Licensed under the Apache License, Version 2.0
+# cargo-deny configuration for the Rust crate. Offline policy after the
+# advisory/license data is present; CI runs `cargo deny check`.
+
+[graph]
+all-features = true
+
+[advisories]
+yanked = "deny"
+unmaintained = "workspace"
+ignore = [
+    { id = "RUSTSEC-2026-0543", reason = "chrono is unmaintained; kept for Python timestamp parity, no drop-in replacement in this port" },
+    { id = "RUSTSEC-2026-0555", reason = "chrono-tz is unmaintained with chrono; required for America/Chicago report display parity" },
+]
+
+[licenses]
+confidence-threshold = 0.8
+allow = [
+    "Apache-2.0",
+    "MIT",
+    "BSD-1-Clause",
+    "BSD-3-Clause",
+    "Zlib",
+    "Unicode-3.0",
+    "Unlicense",
+    "LGPL-2.1-or-later",
+]
+
+[licenses.private]
+ignore = false
+
+[bans]
+multiple-versions = "warn"
+wildcards = "allow"
+highlight = "all"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
