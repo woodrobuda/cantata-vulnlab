@@ -1,0 +1,207 @@
+{
+  "cases": [
+    {
+      "expected": true,
+      "id": "parsers.ping.ok.alive"
+    },
+    {
+      "expected": 2,
+      "id": "parsers.ping.ok.received"
+    },
+    {
+      "expected": 0.043,
+      "id": "parsers.ping.ok.rtt_avg_ms"
+    },
+    {
+      "expected": false,
+      "id": "parsers.ping.down.alive"
+    },
+    {
+      "expected": 100.0,
+      "id": "parsers.ping.down.loss_pct"
+    },
+    {
+      "expected": [
+        [
+          1,
+          "127.0.0.1"
+        ],
+        [
+          2,
+          null
+        ],
+        [
+          3,
+          "10.9.0.1"
+        ]
+      ],
+      "id": "parsers.traceroute.hops"
+    },
+    {
+      "expected": [
+        [
+          1,
+          "127.0.0.1"
+        ],
+        [
+          2,
+          null
+        ]
+      ],
+      "id": "parsers.mtr.hops"
+    },
+    {
+      "expected": 2,
+      "id": "parsers.nmap.services.host_count"
+    },
+    {
+      "expected": [
+        "127.0.0.1"
+      ],
+      "id": "parsers.nmap.services.first.addrs"
+    },
+    {
+      "expected": [
+        "localhost"
+      ],
+      "id": "parsers.nmap.services.first.hostnames"
+    },
+    {
+      "expected": "Apache httpd",
+      "id": "parsers.nmap.services.port80.product"
+    },
+    {
+      "expected": [
+        "cpe:/a:apache:http_server:2.4.49"
+      ],
+      "id": "parsers.nmap.services.port80.cpe"
+    },
+    {
+      "expected": true,
+      "id": "parsers.nmap.xxe.refused"
+    },
+    {
+      "expected": true,
+      "id": "parsers.nmap.billion_laughs.refused"
+    },
+    {
+      "expected": 3,
+      "id": "parsers.pdml.packets"
+    },
+    {
+      "expected": 2,
+      "id": "parsers.pdml.http"
+    },
+    {
+      "expected": [
+        "127.0.0.1"
+      ],
+      "id": "parsers.pdml.hosts"
+    },
+    {
+      "expected": 1,
+      "id": "parsers.pdml.dropped"
+    },
+    {
+      "expected": [
+        [
+          "127.0.0.1"
+        ]
+      ],
+      "id": "parsers.pdml.capture_hosts"
+    },
+    {
+      "expected": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+      "id": "cpe.apache.to_23"
+    },
+    {
+      "expected": [
+        "8.9",
+        "p1"
+      ],
+      "id": "cpe.openssh.banner"
+    },
+    {
+      "expected": 1,
+      "id": "cpe.compare.1.10_1.9"
+    },
+    {
+      "expected": -1,
+      "id": "cpe.compare.1.0rc1_1.0"
+    },
+    {
+      "expected": "F-06013eefe0",
+      "id": "cve.finding_id.0001"
+    },
+    {
+      "expected": [
+        "CVE-2099-0001",
+        "CVE-2099-0002",
+        "CVE-2099-0006",
+        "CVE-2099-0007"
+      ],
+      "id": "cve.correlate.ids"
+    },
+    {
+      "expected": "critical",
+      "id": "cve.correlate.0001.severity"
+    },
+    {
+      "expected": 0.765,
+      "id": "cve.correlate.0001.confidence"
+    },
+    {
+      "expected": 0.81,
+      "id": "cve.correlate.0002.confidence"
+    },
+    {
+      "expected": "F-06013eefe0",
+      "id": "cve.correlate.0001.id"
+    },
+    {
+      "expected": 5,
+      "id": "nvd.widget.pagination.count"
+    },
+    {
+      "expected": true,
+      "id": "msf.default_disabled"
+    },
+    {
+      "expected": [
+        "eth0"
+      ],
+      "id": "lab.default_routes"
+    },
+    {
+      "expected": 0,
+      "id": "report.empty.findings"
+    },
+    {
+      "expected": true,
+      "id": "report.empty.html_no_findings"
+    },
+    {
+      "expected": true,
+      "id": "report.empty.chicago"
+    }
+  ],
+  "modules": [
+    "recon.parsers",
+    "recon.glyphs",
+    "cve.cpe",
+    "cve.match",
+    "cve.correlate",
+    "cve.nvdsvc",
+    "cve.glyphs",
+    "nvd",
+    "engine",
+    "report",
+    "report_glyph",
+    "lab",
+    "toolbox",
+    "use",
+    "cli",
+    "msf"
+  ],
+  "source_commit": "d5da4aee17209a495fce657361dc8b7c8d059e69"
+}

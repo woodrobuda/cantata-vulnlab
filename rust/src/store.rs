@@ -409,6 +409,52 @@ impl Store {
         .map_err(|e| StoreError::new(e.to_string()))?;
         Ok(())
     }
+
+    pub fn evidence_for_runs(&self, run_ids: &[String]) -> Result<Vec<Evidence>, StoreError> {
+        if run_ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let placeholders = vec!["?"; run_ids.len()].join(",");
+        let q = format!(
+            "SELECT sha256, media_type, path, run_id FROM evidence WHERE run_id IN ({placeholders}) ORDER BY run_id, sha256"
+        );
+        let con = self.con.lock().unwrap();
+        let mut stmt = con
+            .prepare(&q)
+            .map_err(|e| StoreError::new(e.to_string()))?;
+        let params: Vec<&dyn rusqlite::types::ToSql> = run_ids
+            .iter()
+            .map(|s| s as &dyn rusqlite::types::ToSql)
+            .collect();
+        let rows = stmt
+            .query_map(params.as_slice(), |r| {
+                Ok(Evidence {
+                    sha256: r.get(0)?,
+                    media_type: r.get(1)?,
+                    path: r.get(2)?,
+                    run_id: r.get(3)?,
+                })
+            })
+            .map_err(|e| StoreError::new(e.to_string()))?;
+        let mut out = Vec::new();
+        for row in rows {
+            out.push(row.map_err(|e| StoreError::new(e.to_string()))?);
+        }
+        Ok(out)
+    }
+
+    pub fn runs(&self, run_ids: &[String]) -> Result<Vec<ScanRun>, StoreError> {
+        let mut ids: Vec<String> = run_ids.to_vec();
+        ids.sort();
+        ids.dedup();
+        let mut out = Vec::new();
+        for id in ids {
+            if let Ok(run) = self.get_run(&id) {
+                out.push(run);
+            }
+        }
+        Ok(out)
+    }
 }
 
 /// Refuse unregistered / non-JSON values (parity with Python encode of arbitrary objects).

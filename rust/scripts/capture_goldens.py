@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright 2026 Roy Woods
 # Licensed under the Apache License, Version 2.0
-"""Capture deterministic offline goldens from the frozen Python Step 1 modules."""
+"""Capture deterministic offline goldens from the frozen Python Step 1 and Step 2 modules."""
 from __future__ import annotations
 
 import hashlib
@@ -158,6 +158,149 @@ def main() -> None:
     }
     (out_dir / "step1.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
     print(f"wrote {out_dir / 'step1.json'} from {commit}")
+    capture_step2(out_dir, commit)
+
+
+def capture_step2(out_dir: Path, commit: str) -> None:
+    from cantata_vulnlab.config import Config
+    from cantata_vulnlab.cve.correlate import correlate, finding_id
+    from cantata_vulnlab.cve.cpe import compare_versions, parse_cpe
+    from cantata_vulnlab.cve.nvdsvc import NvdService
+    from cantata_vulnlab.lab import default_routes
+    from cantata_vulnlab.msf import MsfDisabled, MsfRpcClient
+    from cantata_vulnlab.nvd import NvdClient
+    from cantata_vulnlab.recon.parsers import (
+        ParseError,
+        parse_mtr_json,
+        parse_nmap_xml,
+        parse_pdml,
+        parse_ping,
+        parse_traceroute,
+    )
+    from cantata_vulnlab.report import build_model, render_html
+    from cantata_vulnlab.schema import FindingSet, HostSet
+    from cantata_vulnlab.scope import builtin_lab_roe
+    from datetime import datetime, timezone
+    from urllib.parse import parse_qs, urlparse
+
+    fx = ROOT / "tests" / "fixtures"
+
+    ping_ok = parse_ping((fx / "ping_ok.txt").read_text())
+    ping_down = parse_ping((fx / "ping_down.txt").read_text())
+    hops = parse_traceroute((fx / "traceroute.txt").read_text())
+    mtr = parse_mtr_json((fx / "mtr.json").read_text())
+    hs = parse_nmap_xml((fx / "nmap_services.xml").read_text())
+    summary, cap_hosts = parse_pdml((fx / "capture.pdml").read_text(), in_scope=lambda ip: ip.startswith("127."))
+    xxe = False
+    try:
+        parse_nmap_xml((fx / "nmap_xxe.xml").read_text())
+    except ParseError as exc:
+        xxe = "unsafe" in str(exc)
+    bomb = '<?xml version="1.0"?><!DOCTYPE l [<!ENTITY a "aaaa"><!ENTITY b "&a;&a;&a;&a;">]><nmaprun>&b;</nmaprun>'
+    laughs = False
+    try:
+        parse_nmap_xml(bomb)
+    except ParseError:
+        laughs = True
+
+    class FakeNvd:
+        def __call__(self, url, headers):
+            q = parse_qs(urlparse(url).query)
+            vms = q["virtualMatchString"][0]
+            start = int(q["startIndex"][0])
+            if ":apache:http_server" in vms:
+                f = "apache_http_server.json"
+            elif ":openbsd:openssh" in vms:
+                f = "openssh.json"
+            elif ":examplecorp:widget" in vms:
+                f = f"widget_p{0 if start == 0 else 1}.json"
+            else:
+                return 200, json.dumps({"totalResults": 0, "vulnerabilities": []}).encode()
+            return 200, (fx / "nvd" / f).read_bytes()
+
+    tmp = Path(tempfile.mkdtemp(prefix="cvl-goldens2-"))
+    client = NvdClient(Config(nvd_key_path=tmp / "nokey"), transport=FakeNvd())
+    svc = NvdService(client)
+    findings = correlate(hs, svc)
+    by = {f.cve[0]: f for f in findings.findings}
+    widget = svc.cves_for_virtual_match("cpe:2.3:a:examplecorp:widget:1.0:*:*:*:*:*:*:*")
+
+    msf_disabled = False
+    try:
+        MsfRpcClient(Config()).login()
+    except MsfDisabled:
+        msf_disabled = True
+
+    route = (
+        "Iface\tDestination\tGateway\tFlags\tRefCnt\tUse\tMetric\tMask\tMTU\tWindow\tIRTT\n"
+        "eth0\t00000000\t0100A8C0\t0003\t0\t0\t100\t00000000\t0\t0\t0\n"
+        "eth0\t0000A8C0\t00000000\t0001\t0\t0\t100\t00FFFFFF\t0\t0\t0\n"
+    )
+    now = datetime(2026, 12, 5, 4, 30, tzinfo=timezone.utc)
+    empty = build_model(HostSet(), FindingSet(), builtin_lab_roe(), [], [], None, now)
+    html_empty = render_html(empty)
+
+    cases = [
+        {"id": "parsers.ping.ok.alive", "expected": ping_ok["alive"]},
+        {"id": "parsers.ping.ok.received", "expected": ping_ok["received"]},
+        {"id": "parsers.ping.ok.rtt_avg_ms", "expected": ping_ok["rtt_avg_ms"]},
+        {"id": "parsers.ping.down.alive", "expected": ping_down["alive"]},
+        {"id": "parsers.ping.down.loss_pct", "expected": ping_down["loss_pct"]},
+        {"id": "parsers.traceroute.hops", "expected": [[h.ttl, h.ip] for h in hops]},
+        {"id": "parsers.mtr.hops", "expected": [[h.ttl, h.ip] for h in mtr]},
+        {"id": "parsers.nmap.services.host_count", "expected": len(hs.hosts)},
+        {"id": "parsers.nmap.services.first.addrs", "expected": hs.hosts[0].addrs},
+        {"id": "parsers.nmap.services.first.hostnames", "expected": hs.hosts[0].hostnames},
+        {"id": "parsers.nmap.services.port80.product", "expected": next(p.service.product for p in hs.hosts[0].ports if p.number == 80)},
+        {"id": "parsers.nmap.services.port80.cpe", "expected": next(p.service.cpe for p in hs.hosts[0].ports if p.number == 80)},
+        {"id": "parsers.nmap.xxe.refused", "expected": xxe},
+        {"id": "parsers.nmap.billion_laughs.refused", "expected": laughs},
+        {"id": "parsers.pdml.packets", "expected": summary.packets},
+        {"id": "parsers.pdml.http", "expected": summary.protocols.get("http")},
+        {"id": "parsers.pdml.hosts", "expected": summary.hosts},
+        {"id": "parsers.pdml.dropped", "expected": summary.out_of_scope_hosts_dropped},
+        {"id": "parsers.pdml.capture_hosts", "expected": [h.addrs for h in cap_hosts.hosts]},
+        {"id": "cpe.apache.to_23", "expected": parse_cpe("cpe:/a:Apache:http_server:2.4.49").to_23()},
+        {"id": "cpe.openssh.banner", "expected": [parse_cpe("cpe:/a:openbsd:openssh:8.9p1").version, parse_cpe("cpe:/a:openbsd:openssh:8.9p1").update]},
+        {"id": "cpe.compare.1.10_1.9", "expected": compare_versions("1.10", "1.9")},
+        {"id": "cpe.compare.1.0rc1_1.0", "expected": compare_versions("1.0rc1", "1.0")},
+        {"id": "cve.finding_id.0001", "expected": finding_id("CVE-2099-0001", "127.0.0.1", 80)},
+        {"id": "cve.correlate.ids", "expected": sorted(by)},
+        {"id": "cve.correlate.0001.severity", "expected": by["CVE-2099-0001"].severity},
+        {"id": "cve.correlate.0001.confidence", "expected": by["CVE-2099-0001"].confidence},
+        {"id": "cve.correlate.0002.confidence", "expected": by["CVE-2099-0002"].confidence},
+        {"id": "cve.correlate.0001.id", "expected": by["CVE-2099-0001"].id},
+        {"id": "nvd.widget.pagination.count", "expected": len(widget)},
+        {"id": "msf.default_disabled", "expected": msf_disabled},
+        {"id": "lab.default_routes", "expected": default_routes(route)},
+        {"id": "report.empty.findings", "expected": empty["summary"]["findings"]},
+        {"id": "report.empty.html_no_findings", "expected": "No findings." in html_empty},
+        {"id": "report.empty.chicago", "expected": "Fri Dec 04, 2026 10:30 PM CST" in html_empty},
+    ]
+    doc = {
+        "source_commit": commit,
+        "modules": [
+            "recon.parsers",
+            "recon.glyphs",
+            "cve.cpe",
+            "cve.match",
+            "cve.correlate",
+            "cve.nvdsvc",
+            "cve.glyphs",
+            "nvd",
+            "engine",
+            "report",
+            "report_glyph",
+            "lab",
+            "toolbox",
+            "use",
+            "cli",
+            "msf",
+        ],
+        "cases": cases,
+    }
+    (out_dir / "step2.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
+    print(f"wrote {out_dir / 'step2.json'} from {commit}")
 
 
 if __name__ == "__main__":
